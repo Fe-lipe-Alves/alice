@@ -36,7 +36,7 @@ TITLES=()
 LOCK_DIR="/tmp/dl_lock_$$"
 STATE_DIR="/tmp/dl_state_$$"
 
-trap 'rm -rf "$STATE_DIR" "$LOCK_DIR"' EXIT
+trap 'tput cnorm; rm -rf "$STATE_DIR" "$LOCK_DIR"' EXIT
 
 # =========================================================
 # DEPENDÊNCIAS
@@ -117,23 +117,29 @@ format_elapsed_time() {
 
 render_screen() {
 
-  while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 1; done
+  while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 0.05; done
 
   tput cup 0 0
-  tput ed
 
   show_header
 
   local i completed=0
+
   for ((i=0; i<TOTAL; i++)); do
+
     local status time
+
     status=$(cat "$STATE_DIR/status_$i" 2>/dev/null || echo "${GRAY}[   ]${NC}")
     time=$(cat "$STATE_DIR/time_$i" 2>/dev/null || echo "")
+
+    printf "\033[K"
     echo -e "$status ${TITLES[$i]} $time"
+
     [[ "$status" == *"✔"* ]] && ((completed++))
   done
 
   echo
+  printf "\033[K"
   echo -e "${CYAN}Concluídos:${NC} $completed/$TOTAL"
 
   rmdir "$LOCK_DIR"
@@ -232,6 +238,8 @@ download_music() {
   local START_TIME
   START_TIME=$(date +%s)
 
+  local LAST_RENDER=0
+
   # Progresso via stderr->stdout (yt-dlp escreve progresso em stderr)
   while IFS= read -r line; do
 
@@ -246,8 +254,13 @@ download_music() {
         percent_label="${percent}%"
       fi
 
-      echo "${YELLOW}[${percent_label}]${NC}" > "$STATE_DIR/status_$index"
-      render_screen
+      CURRENT_TIME=$(date +%s%3N)
+
+      if (( CURRENT_TIME - LAST_RENDER >= 500 )); then
+         echo "${YELLOW}[${percent_label}]${NC}" > "$STATE_DIR/status_$index"
+        render_screen
+        LAST_RENDER=$CURRENT_TIME
+      fi
     elif [[ $line == ERROR* ]]; then
       echo "$line" >> "$LOG_FILE"
     fi
@@ -307,6 +320,8 @@ for ((i=0; i<TOTAL; i++)); do
   echo "${GRAY}[   ]${NC}" > "$STATE_DIR/status_$i"
 done
 
+clear
+tput civis
 render_screen
 
 # =========================================================
