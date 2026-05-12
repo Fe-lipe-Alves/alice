@@ -76,8 +76,6 @@ check_download_history() {
 
   if [[ -s "$ARCHIVE_FILE" ]]; then
 
-    show_header
-
     echo -e "${YELLOW}⚠ Existe um histórico de downloads anteriores.${NC}"
 
     read -p "Deseja limpar o histórico? (s/N): " resposta
@@ -93,6 +91,46 @@ check_download_history() {
     esac
 
     echo
+  fi
+}
+
+# =========================================================
+# VERIFICA ARQUIVO DE LINKS
+# =========================================================
+
+check_links_file() {
+
+  if [[ ! -f "$FILE" ]]; then
+
+    echo -e "${YELLOW}⚠ Arquivo '${FILE}' não encontrado.${NC}"
+    echo -e "${BLUE}ℹ Criando arquivo e aguardando links...${NC}"
+    echo
+
+    touch "$FILE"
+
+    echo -e "Adicione os links (um por linha). Quando terminar, pressione ${GREEN}ENTER${NC} em uma linha vazia:"
+    echo
+
+    while IFS= read -r line; do
+      [[ -z "$line" ]] && break
+      echo "$line" >> "$FILE"
+    done
+
+    echo
+
+    if [[ ! -s "$FILE" ]]; then
+      echo -e "${RED}✖ Nenhum link foi adicionado. Encerrando.${NC}"
+      exit 1
+    fi
+
+    echo -e "${GREEN}✔ Links salvos em '${FILE}'.${NC}"
+    echo
+
+  elif [[ ! -s "$FILE" ]]; then
+
+    echo -e "${RED}✖ Arquivo '${FILE}' existe mas está vazio. Adicione links e execute novamente.${NC}"
+    exit 1
+
   fi
 }
 
@@ -307,8 +345,10 @@ download_music() {
 # INICIALIZAÇÃO
 # =========================================================
 
+show_header
 check_dependencies
 check_download_history
+check_links_file
 expand_urls
 load_titles
 
