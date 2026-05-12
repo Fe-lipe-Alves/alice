@@ -36,7 +36,10 @@ TITLES=()
 LOCK_DIR="/tmp/dl_lock_$$"
 STATE_DIR="/tmp/dl_state_$$"
 
-trap 'tput cnorm; rm -rf "$STATE_DIR" "$LOCK_DIR"' EXIT
+# Arquivo de ETA compartilhado entre processos filhos
+ETA_DIR="/tmp/dl_eta_$$"
+
+trap 'tput cnorm; rm -rf "$STATE_DIR" "$LOCK_DIR" "$ETA_DIR"' EXIT
 
 # =========================================================
 # DEPENDÊNCIAS
@@ -98,6 +101,30 @@ check_download_history() {
 # VERIFICA ARQUIVO DE LINKS
 # =========================================================
 
+check_log_setup() {
+
+  local log_dir
+  log_dir=$(dirname "$LOG_FILE")
+
+  if [[ ! -d "$log_dir" ]]; then
+    mkdir -p "$log_dir" || {
+      echo -e "${RED}✖ Não foi possível criar o diretório de logs: $log_dir${NC}"
+      exit 1
+    }
+  fi
+
+  if [[ ! -f "$LOG_FILE" ]]; then
+    touch "$LOG_FILE" || {
+      echo -e "${RED}✖ Não foi possível criar o arquivo de log: $LOG_FILE${NC}"
+      exit 1
+    }
+  fi
+}
+
+# =========================================================
+# VERIFICA ARQUIVO DE LINKS
+# =========================================================
+
 check_links_file() {
 
   if [[ ! -f "$FILE" ]]; then
@@ -148,6 +175,62 @@ format_elapsed_time() {
 }
 
 # =========================================================
+# CALCULA E FORMATA ETA GLOBAL
+# Baseado na média de tempo das músicas já concluídas
+# e na quantidade de músicas ainda pendentes.
+# =========================================================
+
+calculate_eta() {
+
+  local completed=0
+  local total_elapsed=0
+  local i
+
+  for ((i=0; i<TOTAL; i++)); do
+    local elapsed_file="$ETA_DIR/elapsed_$i"
+    if [[ -f "$elapsed_file" ]]; then
+      local elapsed
+      elapsed=$(cat "$elapsed_file" 2>/dev/null)
+      if [[ "$elapsed" =~ ^[0-9]+$ ]]; then
+        total_elapsed=$((total_elapsed + elapsed))
+        ((completed++))
+      fi
+    fi
+  done
+
+  # Sem dados ainda
+  if (( completed == 0 )); then
+    echo "calculando..."
+    return
+  fi
+
+  local avg=$(( total_elapsed / completed ))
+  local remaining=$(( TOTAL - completed ))
+
+  # Conta músicas em andamento (descontadas do restante)
+  local in_progress=0
+  for ((i=0; i<TOTAL; i++)); do
+    local status
+    status=$(cat "$STATE_DIR/status_$i" 2>/dev/null || echo "")
+    [[ "$status" == *"%"* ]] && ((in_progress++))
+  done
+
+  # Slots livres considerando paralelismo
+  local pending_slots=$(( remaining - in_progress ))
+  (( pending_slots < 0 )) && pending_slots=0
+
+  # Músicas em andamento completam em ~50% do tempo médio (estimativa)
+  local eta_seconds=$(( (pending_slots * avg) / PARALLEL_JOBS + (in_progress * avg / 2) ))
+
+  if (( eta_seconds <= 0 )); then
+    echo "finalizando..."
+    return
+  fi
+
+  format_elapsed_time "$eta_seconds"
+}
+
+# =========================================================
 # RENDERIZA TELA
 # Lê o estado de cada música a partir dos arquivos em STATE_DIR.
 # Usa mutex (mkdir atômico) para evitar escrita simultânea na tela.
@@ -179,6 +262,17 @@ render_screen() {
   echo
   printf "\033[K"
   echo -e "${CYAN}Concluídos:${NC} $completed/$TOTAL"
+
+  # Exibe ETA apenas enquanto ainda há downloads em andamento
+  if (( completed < TOTAL )); then
+    local eta
+    eta=$(calculate_eta)
+    printf "\033[K"
+    echo -e "${CYAN}Tempo estimado:${NC} $eta"
+  else
+    printf "\033[K"
+    echo -e "${GREEN}Concluído!${NC}"
+  fi
 
   rmdir "$LOCK_DIR"
 }
@@ -336,6 +430,9 @@ download_music() {
     echo "${RED}[ ✖ ]${NC}" > "$STATE_DIR/status_$index"
   fi
 
+  # Salva tempo real decorrido para cálculo de ETA
+  echo "$ELAPSED" > "$ETA_DIR/elapsed_$index"
+
   echo "${GRAY}$(format_elapsed_time "$ELAPSED")${NC}" > "$STATE_DIR/time_$index"
 
   render_screen
@@ -347,6 +444,7 @@ download_music() {
 
 show_header
 check_dependencies
+check_log_setup
 check_download_history
 check_links_file
 expand_urls
@@ -354,6 +452,7 @@ load_titles
 
 TOTAL=${#URLS[@]}
 mkdir -p "$STATE_DIR"
+mkdir -p "$ETA_DIR"
 
 # Estado inicial de todas as músicas
 for ((i=0; i<TOTAL; i++)); do
