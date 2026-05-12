@@ -117,7 +117,7 @@ format_elapsed_time() {
 
 render_screen() {
 
-  while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 0.05; done
+  while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 1; done
 
   tput cup 0 0
   tput ed
@@ -156,7 +156,7 @@ expand_urls() {
       while IFS= read -r playlist_url; do
         URLS+=("$playlist_url")
       done < <(
-        yt-dlp --flat-playlist --print url "$url" 2>/dev/null
+        yt-dlp --flat-playlist --lazy-playlist --print url "$url" 2>/dev/null
       )
 
     else
@@ -176,30 +176,43 @@ load_titles() {
 
   echo -e "${BLUE}▶ Carregando títulos...${NC}"
 
-  local i tmp_dir
+  local i
+  local running=0
+  local max_jobs=10
+
   tmp_dir=$(mktemp -d)
 
   for ((i=0; i<TOTAL; i++)); do
+
     TITLES+=("Carregando...")
+
     (
       title=$(yt-dlp --get-title "${URLS[$i]}" 2>/dev/null | head -n 1)
+
       [[ -z "$title" ]] && title="Vídeo indisponível"
+
       echo "$title" > "$tmp_dir/$i"
     ) &
+
+    ((running++))
+
+    # Limita quantidade de processos simultâneos
+    if (( running >= max_jobs )); then
+      wait -n
+      ((running--))
+    fi
+
+    printf "\rCarregando títulos: %d/%d" "$((i+1))" "$TOTAL"
   done
 
-  local done_count=0
-  while (( done_count < TOTAL )); do
-    done_count=$(ls "$tmp_dir" 2>/dev/null | wc -l)
-    printf "\rCarregando títulos: %d/%d" "$done_count" "$TOTAL"
-    sleep 0.2
-  done
+  wait
 
   for ((i=0; i<TOTAL; i++)); do
     TITLES[$i]=$(cat "$tmp_dir/$i")
   done
 
   rm -rf "$tmp_dir"
+
   echo
 }
 
