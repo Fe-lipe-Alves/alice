@@ -5,9 +5,9 @@
 # =========================================================
 
 FILE="links_playlist.txt"
-OUTPUT_DIR="musicas"
-LOG_FILE="download.log"
-ARCHIVE_FILE="downloaded.txt"
+OUTPUT_DIR="downloads"
+LOG_FILE="logs/download.log"
+ARCHIVE_FILE="logs/downloaded.txt"
 PARALLEL_JOBS=2
 
 mkdir -p "$OUTPUT_DIR"
