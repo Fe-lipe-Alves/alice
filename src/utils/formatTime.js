@@ -12,5 +12,5 @@ export function formatTime(seconds) {
     times += `${String(secs).padStart(2, '0')}s`
   }
 
-  return times;
+  return times
 }

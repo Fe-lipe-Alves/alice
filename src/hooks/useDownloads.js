@@ -10,22 +10,16 @@ import { expandPlaylistUrls } from '../services/playlist.js'
 
 import { loadTitles } from '../services/loadTitles.js'
 
-import {
-  LINKS_FILE,
-  PARALLEL_JOBS
-} from '../utils/constants.js'
+import { LINKS_FILE, PARALLEL_JOBS } from '../utils/constants.js'
 
 export function useDownloads() {
-
   const [tracks, setTracks] = useState([])
   const [loading, setLoading] = useState(true)
   const [countVideos, setCountVideos] = useState(0)
   const [indexLoadTitle, setIndexLoadTitle] = useState(0)
 
   useEffect(() => {
-
     bootstrap()
-
   }, [])
 
   async function bootstrap() {
@@ -46,41 +40,20 @@ export function useDownloads() {
   }
 
   async function startDownloads(trackList) {
+    const downloader = new Downloader()
 
-    const downloader =
-      new Downloader()
-
-    downloader.on(
-      'update',
-      () => {
-
-        setTracks(
-          trackList.map(
-            track => ({
-              ...track
-            })
-          )
-        )
-      }
-    )
-
-    const limit =
-      pLimit(
-        PARALLEL_JOBS
+    downloader.on('update', () => {
+      setTracks(
+        trackList.map((track) => ({
+          ...track
+        }))
       )
+    })
+
+    const limit = pLimit(PARALLEL_JOBS)
 
     await Promise.all(
-
-      trackList.map(
-        track =>
-
-          limit(
-            () =>
-              downloader.download(
-                track
-              )
-          )
-      )
+      trackList.map((track) => limit(() => downloader.download(track)))
     )
   }
 
