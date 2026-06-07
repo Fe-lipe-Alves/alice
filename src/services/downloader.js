@@ -15,6 +15,10 @@ export class Downloader extends EventEmitter {
 
     let skipped = false
 
+    const outputDir = track.folder
+      ? `${OUTPUT_DIR}/${track.folder}`
+      : OUTPUT_DIR
+
     const process = execa('yt-dlp', [
       '-x',
       '--audio-format',
@@ -23,30 +27,19 @@ export class Downloader extends EventEmitter {
       '0',
 
       '--restrict-filenames',
-
       '--ignore-errors',
-
       '--newline',
-
       '--progress',
-
       '--progress-template',
       'PROG:%(progress._percent_str)s',
-
       '--retries',
       '10',
-
       '--fragment-retries',
       '10',
-
       '--download-archive',
       ARCHIVE_FILE,
-
       '--no-playlist',
-
-      '-o',
-      `${OUTPUT_DIR}/%(title)s.%(ext)s`,
-
+      `-o ${outputDir}/%(title)s.%(ext)s`,
       track.url
     ])
 
@@ -84,13 +77,15 @@ export class Downloader extends EventEmitter {
         track.status = 'skipped'
       } else {
         track.status = 'done'
-
         track.percent = 100
       }
-    } catch {
+    } catch (error) {
       track.elapsed = (Date.now() - track.startedAt) / 1000
-
       track.status = 'error'
+      await fs.appendFile(
+        LOG_FILE,
+        `${track.title}: ${JSON.stringify(error)}\n`
+      )
     }
 
     this.emit('update', track)

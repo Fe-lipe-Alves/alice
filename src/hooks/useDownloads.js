@@ -16,24 +16,20 @@ export function useDownloads() {
   const [tracks, setTracks] = useState([])
   const [loading, setLoading] = useState(true)
   const [countVideos, setCountVideos] = useState(0)
-  const [indexLoadTitle, setIndexLoadTitle] = useState(0)
 
   useEffect(() => {
     bootstrap()
   }, [])
 
   async function bootstrap() {
-    const urls = await expandPlaylistUrls(LINKS_FILE)
+    const tracks = await expandPlaylistUrls(LINKS_FILE)
 
-    const trackList = urls.map((url, index) => new Track(url, index))
+    const trackList = tracks.map(
+      ({ url, title, folder }, index) => new Track(url, title, folder, index)
+    )
 
     setTracks([...trackList])
     setCountVideos(trackList.length)
-
-    await loadTitles(trackList, setIndexLoadTitle)
-
-    setTracks([...trackList])
-
     startDownloads(trackList)
 
     setLoading(false)
@@ -60,7 +56,6 @@ export function useDownloads() {
   return {
     tracks,
     loading,
-    countVideos,
-    indexLoadTitle
+    countVideos
   }
 }

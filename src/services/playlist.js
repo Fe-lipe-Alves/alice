@@ -1,10 +1,30 @@
 import fs from 'fs/promises'
 import { runYtDlp } from './ytDlp.js'
 
+function getUrlAndFolder(line) {
+  let folder, url
+
+  if (line.startsWith('https://www.youtube.com/')) {
+    url = line
+    folder = null
+  } else {
+    const idx = line.indexOf('=')
+
+    if (idx === -1) {
+      throw new Error(`Linha inválida: ${line}`)
+    }
+
+    folder = line.substring(0, idx).trim()
+    url = line.substring(idx + 1).trim()
+  }
+
+  return { url, folder }
+}
+
 export async function expandPlaylistUrls(file) {
   const content = await fs.readFile(file, 'utf8')
 
-  const urls = []
+  const tracks = []
 
   const lines = content.split('\n')
 
@@ -12,25 +32,33 @@ export async function expandPlaylistUrls(file) {
     const line = rawLine.trim()
 
     if (!line) continue
-
     if (line.startsWith('#')) continue
 
-    if (line.includes('list=')) {
+    let { url, folder } = getUrlAndFolder(line)
+
+    if (url.includes('list=')) {
       const result = await runYtDlp([
         '--flat-playlist',
         '--lazy-playlist',
-        '--print',
-        'url',
-        line
+        '--dump-single-json',
+        url
       ])
 
-      urls.push(...result.stdout.split('\n').filter(Boolean))
+      const playlist = JSON.parse(result.stdout)
+
+      playlist.entries.forEach((v) =>
+        tracks.push({
+          url: `https://www.youtube.com/watch?v=${v.id}`,
+          title: v.title,
+          folder
+        })
+      )
 
       continue
     }
 
-    urls.push(line)
+    tracks.push({ url: line, title: line, folder })
   }
 
-  return urls
+  return tracks
 }

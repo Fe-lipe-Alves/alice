@@ -1,9 +1,10 @@
 export class Track {
-  constructor(url, index) {
+  constructor(url, title, folder, index) {
     this.url = url
     this.index = index
+    this.folder = folder || null
 
-    this.title = 'Carregando...'
+    this.title = title || 'Carregando...'
 
     this.status = 'waiting'
 

@@ -7,10 +7,8 @@ export function Header() {
       <Text color='#8105af'>
         {`    \\    | _)
    _ \\   |  |   _|   -_)
- _/  _\\ _| _| \\__| \\___|
-`}
+ _/  _\\ _| _| \\__| \\___|`}
       </Text>
-
       <Text color='cyan'>YouTube Music Downloader</Text>
     </Box>
   )

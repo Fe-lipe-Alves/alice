@@ -6,7 +6,7 @@ import { Header } from '../components/Header.jsx'
 import { TrackRow } from '../components/TrackRow.js'
 
 export function App() {
-  const { tracks, loading, countVideos, indexLoadTitle } = useDownloads()
+  const { tracks, loading, countVideos } = useDownloads()
 
   const total = tracks.length
   const completed = tracks.filter((track) => track.status === 'done').length
@@ -16,17 +16,15 @@ export function App() {
 
   if (loading) {
     return (
-      <Box flexDirection='column' marginLeft={3}>
+      <Box flexDirection='column' marginLeft={3} marginRight={3}>
         <Header />
-        <Text color='gray'>
-          Carregando playlist ({indexLoadTitle}/{countVideos})...
-        </Text>
+        <Text color='gray'>Carregando playlist...</Text>
       </Box>
     )
   }
 
   return (
-    <Box flexDirection='column' marginLeft={3}>
+    <Box flexDirection='column' marginLeft={3} marginRight={3}>
       <Header />
 
       <Box flexDirection='row'>
