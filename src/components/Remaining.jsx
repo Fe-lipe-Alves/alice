@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Box, Spacer, Text } from 'ink'
 import { useDownloads } from '../hooks/useDownloads.js'
 import { formatTime } from '../utils/formatTime.js'
 
 export default function Remaining() {
-  const { tracks, loading, countVideos } = useDownloads()
+  const { tracks } = useDownloads()
 
   const completedTracks = tracks.filter((track) => track.status === 'done')
 

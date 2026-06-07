@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
-import { Box, Text } from 'ink'
+import { Box, Spacer, Text } from 'ink'
+import { formatTime } from '../utils/formatTime.js'
 
 export default function Timer() {
   const [elapsed, setElapsed] = useState(0)
@@ -14,16 +15,10 @@ export default function Timer() {
     return () => clearInterval(interval)
   }, [])
 
-  const hours = Math.floor(elapsed / 3600)
-  const minutes = Math.floor((elapsed % 3600) / 60)
-  const seconds = elapsed % 60
-
   return (
     <Box flexDirection='row'>
       <Text>Tempo decorrido: </Text>
-      <Text color='gray'>
-        {hours}h {minutes}m {seconds}s
-      </Text>
+      <Spacer />c<Text color='gray'>{formatTime(elapsed)}</Text>
     </Box>
   )
 }
