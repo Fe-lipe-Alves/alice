@@ -25,7 +25,8 @@ export function useDownloads() {
     const tracks = await expandPlaylistUrls(LINKS_FILE)
 
     const trackList = tracks.map(
-      ({ url, title, folder }, index) => new Track(url, title, folder, index)
+      ({ url, title, folder, duration }, index) =>
+        new Track(url, title, folder, duration, index)
     )
 
     setTracks([...trackList])

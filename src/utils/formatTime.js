@@ -1,16 +1,10 @@
 export function formatTime(seconds) {
-  let times = ''
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  const s = Math.floor(seconds % 60)
 
-  const mins = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
+  if (h > 0) return `${h}h ${m}m ${s}s`
+  if (m > 0) return `${m}m ${s}s`
 
-  if (mins > 0) {
-    times += `${String(mins).padStart(2, '0')}m `
-  }
-
-  if (secs > 0) {
-    times += `${String(secs).padStart(2, '0')}s`
-  }
-
-  return times
+  return `${s}s`
 }

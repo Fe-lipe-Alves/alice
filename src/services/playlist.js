@@ -50,6 +50,7 @@ export async function expandPlaylistUrls(file) {
         tracks.push({
           url: `https://www.youtube.com/watch?v=${v.id}`,
           title: v.title,
+          duration: v.duration,
           folder
         })
       )
@@ -57,7 +58,7 @@ export async function expandPlaylistUrls(file) {
       continue
     }
 
-    tracks.push({ url: line, title: line, folder })
+    tracks.push({ url: line, title: line, duration: 0, folder })
   }
 
   return tracks
