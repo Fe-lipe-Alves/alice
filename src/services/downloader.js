@@ -39,7 +39,8 @@ export class Downloader extends EventEmitter {
       '--download-archive',
       ARCHIVE_FILE,
       '--no-playlist',
-      `-o ${outputDir}/%(title)s.%(ext)s`,
+      '-o',
+      `${outputDir}/%(title)s.%(ext)s`,
       track.url
     ])
 
