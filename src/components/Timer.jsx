@@ -18,7 +18,8 @@ export default function Timer() {
   return (
     <Box flexDirection='row'>
       <Text>Tempo decorrido: </Text>
-      <Spacer />c<Text color='gray'>{formatTime(elapsed)}</Text>
+      <Spacer />
+      <Text color='gray'>{formatTime(elapsed)}</Text>
     </Box>
   )
 }

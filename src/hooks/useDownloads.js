@@ -1,15 +1,8 @@
 import { useEffect, useState } from 'react'
-
 import pLimit from 'p-limit'
-
 import { Track } from '../models/Track.js'
-
 import { Downloader } from '../services/downloader.js'
-
 import { expandPlaylistUrls } from '../services/playlist.js'
-
-import { loadTitles } from '../services/loadTitles.js'
-
 import { LINKS_FILE, PARALLEL_JOBS } from '../utils/constants.js'
 
 export function useDownloads() {

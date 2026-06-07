@@ -54,11 +54,18 @@ export async function expandPlaylistUrls(file) {
           folder
         })
       )
+    } else {
+      const result = await runYtDlp(['--dump-single-json', url])
 
-      continue
+      const track = JSON.parse(result.stdout)
+
+      tracks.push({
+        url: `https://www.youtube.com/watch?v=${track.id}`,
+        title: track.title,
+        duration: track.duration,
+        folder
+      })
     }
-
-    tracks.push({ url: line, title: line, duration: 0, folder })
   }
 
   return tracks
