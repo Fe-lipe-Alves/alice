@@ -5,7 +5,7 @@ import Remaining from './Remaining.jsx'
 import { useDownloads } from '../hooks/useDownloads.js'
 
 export function Indicators() {
-  const { tracks, loading, countVideos } = useDownloads()
+  const { tracks, isLoading, countVideos } = useDownloads()
 
   const total = tracks.length
   const completed = tracks.filter((track) => track.status === 'done').length

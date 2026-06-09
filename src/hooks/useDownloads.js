@@ -4,18 +4,31 @@ import { Track } from '../models/Track.js'
 import { Downloader } from '../services/downloader.js'
 import { expandPlaylistUrls } from '../services/playlist.js'
 import { LINKS_FILE, PARALLEL_JOBS } from '../utils/constants.js'
+import { ensureLinksFileExists } from '../services/ensureLinksFileExists.js'
+import { useApp } from 'ink'
 
 export function useDownloads() {
+  const { exit } = useApp()
+
   const [tracks, setTracks] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(true)
   const [countVideos, setCountVideos] = useState(0)
+  const [isEmpty, setIsEmpty] = useState(false)
 
   useEffect(() => {
     bootstrap()
   }, [])
 
   async function bootstrap() {
+    ensureLinksFileExists()
+
     const tracks = await expandPlaylistUrls(LINKS_FILE)
+
+    if (tracks.length === 0) {
+      setIsLoading(false)
+      setIsEmpty(true)
+      return
+    }
 
     const trackList = tracks.map(
       ({ url, title, folder, duration }, index) =>
@@ -26,7 +39,7 @@ export function useDownloads() {
     setCountVideos(trackList.length)
     startDownloads(trackList)
 
-    setLoading(false)
+    setIsLoading(false)
   }
 
   async function startDownloads(trackList) {
@@ -49,7 +62,8 @@ export function useDownloads() {
 
   return {
     tracks,
-    loading,
-    countVideos
+    isLoading,
+    countVideos,
+    isEmpty
   }
 }

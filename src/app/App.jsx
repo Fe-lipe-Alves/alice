@@ -4,15 +4,27 @@ import { useDownloads } from '../hooks/useDownloads.js'
 import { Header } from '../components/Header.jsx'
 import { TrackRow } from '../components/TrackRow.js'
 import { Indicators } from '../components/Indicators.jsx'
+import { LINKS_FILE } from '../utils/constants.js'
 
 export function App() {
-  const { tracks, loading, countVideos } = useDownloads()
+  const { tracks, isLoading, countVideos, isEmpty } = useDownloads()
 
-  if (loading) {
+  if (isLoading) {
     return (
       <Box flexDirection='column' marginLeft={3} marginRight={3}>
         <Header />
         <Text color='gray'>Carregando playlist...</Text>
+      </Box>
+    )
+  }
+
+  if (isEmpty) {
+    return (
+      <Box flexDirection='column' marginLeft={3} marginRight={3}>
+        <Header />
+        <Text color='yellow'>
+          Nenhum link encontrado no arquivo {LINKS_FILE}.
+        </Text>
       </Box>
     )
   }
