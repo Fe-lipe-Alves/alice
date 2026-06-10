@@ -2,11 +2,8 @@ import React from 'react'
 import { Box, Spacer, Text } from 'ink'
 import Timer from './Timer.jsx'
 import Remaining from './Remaining.jsx'
-import { useDownloads } from '../hooks/useDownloads.js'
 
-export function Indicators() {
-  const { tracks, isLoading, countVideos } = useDownloads()
-
+export function Indicators({ tracks }: { tracks: any[] }) {
   const total = tracks.length
   const completed = tracks.filter((track) => track.status === 'done').length
   const skipped = tracks.filter((track) => track.status === 'skipped').length
@@ -42,7 +39,7 @@ export function Indicators() {
 
       <Box flexDirection='column'>
         <Timer />
-        <Remaining />
+        <Remaining tracks={tracks} />
       </Box>
     </Box>
   )

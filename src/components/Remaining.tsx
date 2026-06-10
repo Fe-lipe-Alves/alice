@@ -1,11 +1,8 @@
 import React from 'react'
 import { Box, Spacer, Text } from 'ink'
-import { useDownloads } from '../hooks/useDownloads.js'
 import { formatTime } from '../utils/formatTime.js'
 
-export default function Remaining() {
-  const { tracks } = useDownloads()
-
+export default function Remaining({ tracks }: { tracks: any[] }) {
   const completedTracks = tracks.filter((track) => track.status === 'done')
 
   const totalDownloadTime = completedTracks.reduce(

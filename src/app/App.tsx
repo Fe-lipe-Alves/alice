@@ -7,7 +7,7 @@ import { Indicators } from '../components/Indicators.jsx'
 import { LINKS_FILE } from '../utils/constants.js'
 
 export function App() {
-  const { tracks, isLoading, countVideos, isEmpty } = useDownloads()
+  const { tracks, isLoading, isEmpty } = useDownloads()
 
   if (isLoading) {
     return (
@@ -33,7 +33,7 @@ export function App() {
     <Box flexDirection='column' marginLeft={3} marginRight={3}>
       <Header />
 
-      <Indicators />
+      <Indicators tracks={tracks} />
 
       {tracks.map((track) => (
         <TrackRow key={track.index} track={track} />
