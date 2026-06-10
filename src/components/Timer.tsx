@@ -6,10 +6,10 @@ export default function Timer() {
   const [elapsed, setElapsed] = useState(0)
 
   useEffect(() => {
-    const start = Date.now()
+    const startedAt = Date.now()
 
     const interval = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - start) / 1000))
+      setElapsed(Math.floor((Date.now() - startedAt) / 1000))
     }, 1000)
 
     return () => clearInterval(interval)

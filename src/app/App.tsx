@@ -4,9 +4,10 @@ import { useDownloads } from '../hooks/useDownloads.js'
 import { Header } from '../components/Header.jsx'
 import { TrackRow } from '../components/TrackRow.js'
 import { Indicators } from '../components/Indicators.jsx'
+import { DownloadSummary } from '../components/DownloadSummary.js'
 import { LINKS_FILE } from '../utils/constants.js'
 
-const SUCCESS_EXIT_DELAY_MS = 2000
+const SUCCESS_EXIT_DELAY_MS = 5000
 const MESSAGE_EXIT_DELAY_MS = 4000
 
 export function App() {
@@ -66,7 +67,7 @@ export function App() {
         <TrackRow key={track.index} track={track} />
       ))}
 
-      {isFinished && <Text color='gray'>Downloads finalizados.</Text>}
+      {isFinished && <DownloadSummary tracks={tracks} />}
     </Box>
   )
 }
