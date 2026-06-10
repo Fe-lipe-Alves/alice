@@ -27,6 +27,7 @@ export function useDownloads() {
     if (tracks.length === 0) {
       setIsLoading(false)
       setIsEmpty(true)
+      exit()
       return
     }
 
@@ -37,7 +38,7 @@ export function useDownloads() {
 
     setTracks([...trackList])
     setCountVideos(trackList.length)
-    startDownloads(trackList)
+    startDownloads(trackList).then(() => setTimeout(exit, 2000))
 
     setIsLoading(false)
   }
