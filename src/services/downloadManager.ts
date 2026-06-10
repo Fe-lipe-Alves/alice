@@ -31,17 +31,22 @@ export class DownloadManager {
     onUpdate: DownloadUpdateCallback
   ) {
     const downloader = new Downloader()
+    let tracks = cloneTracks(trackList)
 
-    downloader.on('update', () => {
-      onUpdate(cloneTracks(trackList))
-    })
+    function updateTrack(updatedTrack: Track) {
+      tracks = tracks.map((track) =>
+        track.index === updatedTrack.index ? { ...updatedTrack } : track
+      )
+
+      onUpdate(cloneTracks(tracks))
+    }
 
     const limit = pLimit(PARALLEL_JOBS)
 
     await Promise.all(
-      trackList.map((track) => limit(() => downloader.download(track)))
+      tracks.map((track) => limit(() => downloader.download(track, updateTrack)))
     )
 
-    return cloneTracks(trackList)
+    return cloneTracks(tracks)
   }
 }

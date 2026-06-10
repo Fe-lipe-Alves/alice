@@ -1,23 +1,59 @@
 import { execa } from 'execa'
-import EventEmitter from 'events'
 
 import { OUTPUT_DIR, ARCHIVE_FILE, LOG_FILE } from '../utils/constants.js'
 
 import fs from 'fs/promises'
 import { Track } from '../models/Track.js'
 
-export class Downloader extends EventEmitter {
-  async download(track: Track) {
-    track.status = 'downloading'
-    track.percent = 0
-    track.startedAt = Date.now()
+export type DownloadProgressCallback = (track: Track) => void
 
-    this.emit('update', track)
+type TrackDownloadState = Pick<
+  Track,
+  'status' | 'percent' | 'elapsed' | 'startedAt'
+>
+
+function updateTrack(
+  track: Track,
+  patch: Partial<TrackDownloadState>,
+  onUpdate: DownloadProgressCallback
+) {
+  const updatedTrack = {
+    ...track,
+    ...patch
+  }
+
+  onUpdate(updatedTrack)
+
+  return updatedTrack
+}
+
+function getElapsedSeconds(track: Track) {
+  if (track.startedAt === null) {
+    return 0
+  }
+
+  return (Date.now() - track.startedAt) / 1000
+}
+
+export class Downloader {
+  async download(
+    track: Track,
+    onUpdate: DownloadProgressCallback = () => {}
+  ) {
+    let currentTrack = updateTrack(
+      track,
+      {
+        status: 'downloading',
+        percent: 0,
+        startedAt: Date.now()
+      },
+      onUpdate
+    )
 
     let skipped = false
 
-    const outputDir = track.folder
-      ? `${OUTPUT_DIR}/${track.folder}`
+    const outputDir = currentTrack.folder
+      ? `${OUTPUT_DIR}/${currentTrack.folder}`
       : OUTPUT_DIR
 
     const process = execa('yt-dlp', [
@@ -42,7 +78,7 @@ export class Downloader extends EventEmitter {
       '--no-playlist',
       '-o',
       `${outputDir}/%(title)s.%(ext)s`,
-      track.url
+      currentTrack.url
     ])
 
     process.stdout.on('data', async (buffer) => {
@@ -53,45 +89,76 @@ export class Downloader extends EventEmitter {
         line.includes('already been downloaded')
       ) {
         skipped = true
-        track.status = 'skipped'
-        track.percent = 100
+        currentTrack = updateTrack(
+          currentTrack,
+          {
+            status: 'skipped',
+            percent: 100
+          },
+          onUpdate
+        )
       }
 
       const match = line.match(/PROG:\s*([\d.]+)%/)
 
       if (match) {
-        track.percent = Math.floor(Number(match[1]))
-
-        this.emit('update', track)
+        currentTrack = updateTrack(
+          currentTrack,
+          {
+            percent: Math.floor(Number(match[1]))
+          },
+          onUpdate
+        )
       }
 
       if (line.startsWith('ERROR')) {
-        await fs.appendFile(LOG_FILE, `${track.title}: ${line}\n`)
+        await fs.appendFile(LOG_FILE, `${currentTrack.title}: ${line}\n`)
       }
     })
 
     try {
       await process
 
-      track.elapsed = (Date.now() - track.startedAt) / 1000
+      const elapsed = getElapsedSeconds(currentTrack)
 
       if (skipped) {
-        track.status = 'skipped'
+        currentTrack = updateTrack(
+          currentTrack,
+          {
+            elapsed,
+            status: 'skipped'
+          },
+          onUpdate
+        )
       } else {
-        track.status = 'done'
-        track.percent = 100
+        currentTrack = updateTrack(
+          currentTrack,
+          {
+            elapsed,
+            status: 'done',
+            percent: 100
+          },
+          onUpdate
+        )
       }
     } catch (error) {
-      track.elapsed = (Date.now() - track.startedAt) / 1000
-      track.status = 'error'
+      const elapsed = getElapsedSeconds(currentTrack)
+
+      currentTrack = updateTrack(
+        currentTrack,
+        {
+          elapsed,
+          status: 'error'
+        },
+        onUpdate
+      )
+
       await fs.appendFile(
         LOG_FILE,
-        `${track.title}: ${JSON.stringify(error)}\n`
+        `${currentTrack.title}: ${JSON.stringify(error)}\n`
       )
     }
 
-    this.emit('update', track)
-
-    return track
+    return currentTrack
   }
 }
