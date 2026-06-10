@@ -7,7 +7,7 @@ import { Indicators } from '../components/Indicators.jsx'
 import { LINKS_FILE } from '../utils/constants.js'
 
 export function App() {
-  const { tracks, isLoading, isEmpty } = useDownloads()
+  const { tracks, isLoading, isEmpty, error } = useDownloads()
 
   if (isLoading) {
     return (
@@ -25,6 +25,16 @@ export function App() {
         <Text color='yellow'>
           Nenhum link encontrado no arquivo {LINKS_FILE}.
         </Text>
+      </Box>
+    )
+  }
+
+  if (error) {
+    return (
+      <Box flexDirection='column' marginLeft={3} marginRight={3}>
+        <Header />
+        <Text color='red'>Não foi possível iniciar os downloads.</Text>
+        <Text color='gray'>{error}</Text>
       </Box>
     )
   }
