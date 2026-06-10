@@ -1,7 +1,13 @@
 import fs from 'fs/promises'
 import { runYtDlp } from './ytDlp.js'
 
-function getUrlAndFolder(line) {
+interface TrackJson {
+  id: string
+  title: string
+  duration: number
+}
+
+function getUrlAndFolder(line: string) {
   let folder, url
 
   if (line.startsWith('https://www.youtube.com/')) {
@@ -21,7 +27,7 @@ function getUrlAndFolder(line) {
   return { url, folder }
 }
 
-export async function expandPlaylistUrls(file) {
+export async function expandPlaylistUrls(file: string) {
   const content = await fs.readFile(file, 'utf8')
 
   const tracks = []
@@ -46,7 +52,7 @@ export async function expandPlaylistUrls(file) {
 
       const playlist = JSON.parse(result.stdout)
 
-      playlist.entries.forEach((v) =>
+      playlist.entries.forEach((v: TrackJson) =>
         tracks.push({
           url: `https://www.youtube.com/watch?v=${v.id}`,
           title: v.title,

@@ -4,9 +4,10 @@ import EventEmitter from 'events'
 import { OUTPUT_DIR, ARCHIVE_FILE, LOG_FILE } from '../utils/constants.js'
 
 import fs from 'fs/promises'
+import { Track } from '../models/Track.js'
 
 export class Downloader extends EventEmitter {
-  async download(track) {
+  async download(track: Track) {
     track.status = 'downloading'
     track.percent = 0
     track.startedAt = Date.now()

@@ -10,7 +10,7 @@ import { useApp } from 'ink'
 export function useDownloads() {
   const { exit } = useApp()
 
-  const [tracks, setTracks] = useState([])
+  const [tracks, setTracks] = useState<Track[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [countVideos, setCountVideos] = useState(0)
   const [isEmpty, setIsEmpty] = useState(false)
@@ -42,7 +42,7 @@ export function useDownloads() {
     setIsLoading(false)
   }
 
-  async function startDownloads(trackList) {
+  async function startDownloads(trackList: Track[]) {
     const downloader = new Downloader()
 
     downloader.on('update', () => {

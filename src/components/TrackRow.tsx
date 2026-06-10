@@ -3,6 +3,7 @@ import { Box, Spacer, Text } from 'ink'
 
 import { ProgressBar } from './ProgressBar.jsx'
 import { formatTime } from '../utils/formatTime.js'
+import { Track } from '../models/Track.js'
 
 const STATUS_ICON = {
   waiting: '○',
@@ -20,7 +21,7 @@ const STATUS_COLOR = {
   error: 'red'
 }
 
-export function TrackRow({ track }) {
+export function TrackRow({ track }: {track: Track}) {
   const icon = STATUS_ICON[track.status] ?? '○'
   const color = STATUS_COLOR[track.status] ?? 'white'
   const isSkipped = track.status === 'skipped'

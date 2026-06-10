@@ -1,7 +1,7 @@
 import React from 'react'
 import { Text } from 'ink'
 
-export function ProgressBar({ percent }) {
+export function ProgressBar({ percent }: {percent: number}) {
   const width = 20
 
   const filled = Math.round((percent / 100) * width)
