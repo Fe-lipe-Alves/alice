@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Track } from '../models/Track.js'
 import { DownloadManager } from '../services/downloadManager.js'
-import { useApp } from 'ink'
 
 export function useDownloads() {
-  const { exit } = useApp()
-
   const [tracks, setTracks] = useState<Track[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [countVideos, setCountVideos] = useState(0)
   const [isEmpty, setIsEmpty] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [isFinished, setIsFinished] = useState(false)
 
   useEffect(() => {
     let isMounted = true
@@ -25,7 +23,6 @@ export function useDownloads() {
         if (trackList.length === 0) {
           setIsLoading(false)
           setIsEmpty(true)
-          exit()
           return
         }
 
@@ -41,21 +38,19 @@ export function useDownloads() {
           })
           .then(() => {
             if (isMounted) {
-              setTimeout(exit, 2000)
+              setIsFinished(true)
             }
           })
           .catch((error: unknown) => {
             if (isMounted) {
               setError(formatError(error))
               setIsLoading(false)
-              setTimeout(exit, 4000)
             }
           })
       } catch (error) {
         if (isMounted) {
           setError(formatError(error))
           setIsLoading(false)
-          setTimeout(exit, 4000)
         }
       }
     }
@@ -65,14 +60,15 @@ export function useDownloads() {
     return () => {
       isMounted = false
     }
-  }, [exit])
+  }, [])
 
   return {
     tracks,
     isLoading,
     countVideos,
     isEmpty,
-    error
+    error,
+    isFinished
   }
 }
 

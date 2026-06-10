@@ -1,13 +1,30 @@
-import React from 'react'
-import { Box, Text } from 'ink'
+import React, { useEffect } from 'react'
+import { Box, Text, useApp } from 'ink'
 import { useDownloads } from '../hooks/useDownloads.js'
 import { Header } from '../components/Header.jsx'
 import { TrackRow } from '../components/TrackRow.js'
 import { Indicators } from '../components/Indicators.jsx'
 import { LINKS_FILE } from '../utils/constants.js'
 
+const SUCCESS_EXIT_DELAY_MS = 2000
+const MESSAGE_EXIT_DELAY_MS = 4000
+
 export function App() {
-  const { tracks, isLoading, isEmpty, error } = useDownloads()
+  const { exit } = useApp()
+  const { tracks, isLoading, isEmpty, error, isFinished } = useDownloads()
+
+  useEffect(() => {
+    if (!isEmpty && !error && !isFinished) return
+
+    const delay = error || isEmpty
+      ? MESSAGE_EXIT_DELAY_MS
+      : SUCCESS_EXIT_DELAY_MS
+    const timeout = setTimeout(exit, delay)
+
+    return () => {
+      clearTimeout(timeout)
+    }
+  }, [error, exit, isEmpty, isFinished])
 
   if (isLoading) {
     return (
@@ -48,6 +65,8 @@ export function App() {
       {tracks.map((track) => (
         <TrackRow key={track.index} track={track} />
       ))}
+
+      {isFinished && <Text color='gray'>Downloads finalizados.</Text>}
     </Box>
   )
 }
