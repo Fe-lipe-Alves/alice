@@ -64,6 +64,7 @@ export function useDownloads() {
 
   return {
     tracks,
+    setTracks,
     isLoading,
     countVideos,
     isEmpty,

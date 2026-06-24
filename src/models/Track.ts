@@ -15,6 +15,7 @@ export class Track {
   percent: number
   elapsed: number
   startedAt: number | null
+  willDownload: boolean
 
   constructor(
     url: string,
@@ -32,5 +33,6 @@ export class Track {
     this.percent = 0
     this.elapsed = 0
     this.startedAt = null
+    this.willDownload = true
   }
 }

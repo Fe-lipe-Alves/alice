@@ -1,25 +1,25 @@
 import React, { useEffect } from 'react'
 import { Box, Text, useApp } from 'ink'
-import { useDownloads } from '../hooks/useDownloads.js'
 import { Header } from '../components/Header.jsx'
-import { TrackRow } from '../components/TrackRow.js'
 import { Indicators } from '../components/Indicators.jsx'
 import { DownloadSummary } from '../components/DownloadSummary.js'
 import { LINKS_FILE } from '../utils/constants.js'
+import { MusicsList } from '../components/MusicsList.js'
+import { useDownloadsContext } from '../contexts/DownloadsContext.js'
 
 const SUCCESS_EXIT_DELAY_MS = 5000
 const MESSAGE_EXIT_DELAY_MS = 4000
 
 export function App() {
   const { exit } = useApp()
-  const { tracks, isLoading, isEmpty, error, isFinished } = useDownloads()
+  const { tracks, isLoading, isEmpty, error, isFinished } =
+    useDownloadsContext()
 
   useEffect(() => {
     if (!isEmpty && !error && !isFinished) return
 
-    const delay = error || isEmpty
-      ? MESSAGE_EXIT_DELAY_MS
-      : SUCCESS_EXIT_DELAY_MS
+    const delay =
+      error || isEmpty ? MESSAGE_EXIT_DELAY_MS : SUCCESS_EXIT_DELAY_MS
     const timeout = setTimeout(exit, delay)
 
     return () => {
@@ -63,9 +63,7 @@ export function App() {
 
       <Indicators tracks={tracks} />
 
-      {tracks.map((track) => (
-        <TrackRow key={track.index} track={track} />
-      ))}
+      <MusicsList tracks={tracks} />
 
       {isFinished && <DownloadSummary tracks={tracks} />}
     </Box>

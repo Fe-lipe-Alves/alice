@@ -21,14 +21,19 @@ const STATUS_COLOR = {
   error: 'red'
 }
 
-export function TrackRow({ track }: {track: Track}) {
+export function TrackRow({ track, focus }: {track: Track, focus: boolean}) {
   const icon = STATUS_ICON[track.status] ?? '○'
   const color = STATUS_COLOR[track.status] ?? 'white'
   const isSkipped = track.status === 'skipped'
   const progress = track.status === 'done' ? 100 : track.percent
 
+  const willDownloadSig = track.willDownload ? '*': '-'
+
   return (
     <Box>
+      <Text color={track.willDownload ? 'green' : 'yellow'}>
+        {focus ? `[${willDownloadSig}]` : ` ${willDownloadSig} `}
+      </Text>
       <Text color={color}>{icon}</Text>
       <Text> </Text>
       <Text color={color}>{String(progress).padStart(3)}%</Text>
